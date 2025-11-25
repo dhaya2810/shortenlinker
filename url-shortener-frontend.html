@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener - Professional Link Management</title>
+    <meta name="description" content="Professional URL shortener with click tracking, custom aliases, and link management.">
+    <meta name="keywords" content="URL shortener, link shortener, click tracking, analytics">
+    
+    <!-- External Libraries -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #60a5fa;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 0.5rem;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header Styles */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .tab-nav {
+            display: flex;
+            background: var(--background);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .tab-button:hover {
+            background: rgba(59, 130, 246, 0.05);
+            color: var(--primary);
+        }
+
+        .tab-button.active {
+            background: var(--surface);
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .card-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--surface);
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table th {
+            background: var(--background);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .table tr:hover {
+            background: var(--background);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Badge Styles */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: var(--background);
+            color: var(--text-secondary);
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        /* URL Item Styles */
+        .url-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+
+        .url-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .url-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .url-info h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .url-info p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            word-break: break-all;
+        }
+
+        .url-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .url-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0.25rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--background);
+            color: var(--text-primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--error);
+        }
+
+        .toast-warning {
+            border-left: 4px solid var(--warning);
+        }
+
+        .toast i {
+            font-size: 1.25rem;
+        }
+
+        .toast-success i {
+            color: var(--success);
+        }
+
+        .toast-error i {
+            color: var(--error);
+        }
+
+        .toast-warning i {
+            color: var(--warning);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-nav {
+                flex-direction: column;
+            }
+
+            .url-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .url-actions {
+                justify-content: center;
+            }
+
+            .table-actions {
+                justify-content: center;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+
+            .toast-container {
+                top: 1rem;
+                right: 1rem;
+                left: 1rem;
+            }
+
+            .toast {
+                min-width: auto;
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-link"></i>
+            </div>
+            <h1>URL Shortener</h1>
+            <p>Shorten your URLs, track clicks, and manage your links with ease</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="tabs">
+            <!-- Tab Navigation -->
+            <nav class="tab-nav">
+                <button class="tab-button active" onclick="switchTab('shorten')">
+                    <i class="fas fa-link"></i>
+                    Shorten URL
+                </button>
+                <button class="tab-button" onclick="switchTab('manage')">
+                    <i class="fas fa-chart-bar"></i>
+                    Manage Links
+                </button>
+            </nav>
+
+            <!-- Shorten URL Tab -->
+            <div id="shorten-tab" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Create Short URL</h2>
+                        <p class="card-description">Enter your long URL and optionally add a custom alias and description</p>
+                    </div>
+                    
+                    <form id="shorten-form">
+                        <div class="form-group">
+                            <label class="form-label" for="original-url">Original URL *</label>
+                            <input 
+                                type="url" 
+                                id="original-url" 
+                                class="form-input" 
+                                placeholder="https://example.com/very/long/url"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="custom-alias">Custom Alias (Optional)</label>
+                                <input 
+                                    type="text" 
+                                    id="custom-alias" 
+                                    class="form-input" 
+                                    placeholder="my-custom-link"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="title">Title (Optional)</label>
+                                <input 
+                                    type="text" 
+                                    id="title" 
+                                    class="form-input" 
+                                    placeholder="My Link Title"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="description">Description (Optional)</label>
+                            <textarea 
+                                id="description" 
+                                class="form-textarea" 
+                                placeholder="Describe your link..."
+                                rows="3"
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block" id="shorten-btn">
+                            <i class="fas fa-magic"></i>
+                            <span id="shorten-btn-text">Shorten URL</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Recent URLs -->
+                <div class="card" id="recent-urls-card" style="display: none;">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent URLs</h2>
+                    </div>
+                    <div id="recent-urls-list"></div>
+                </div>
+            </div>
+
+            <!-- Manage Links Tab -->
+            <div id="manage-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Your Links</h2>
+                        <p class="card-description">Manage your shortened URLs and view click statistics</p>
+                    </div>
+                    
+                    <div id="urls-container">
+                        <div class="empty-state">
+                            <i class="fas fa-link"></i>
+                            <h3>No links yet</h3>
+                            <p>Create your first shortened URL to get started</p>
+                            <button class="btn btn-primary mt-4" onclick="switchTab('shorten')">
+                                <i class="fas fa-plus"></i>
+                                Create Short URL
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div id="stats-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-chart-bar"></i>
+                    URL Statistics
+                </h2>
+                <button class="modal-close" onclick="closeModal('stats-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="stats-content"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // Application State
+        let urls = [];
+        let currentTab = 'shorten';
+        let isLoading = false;
+
+        // API Configuration
+        const API_BASE = window.location.origin;
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUrls();
+            setupEventListeners();
+        });
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Form submission
+            document.getElementById('shorten-form').addEventListener('submit', handleShortenForm);
+            
+            // Modal close on background click
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            });
+        }
+
+        // Tab Switching
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            // Load URLs when switching to manage tab
+            if (tab === 'manage') {
+                loadUrls();
+            }
+        }
+
+        // Handle Shorten Form Submission
+        async function handleShortenForm(e) {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            
+            const originalUrl = document.getElementById('original-url').value;
+            const customAlias = document.getElementById('custom-alias').value;
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            
+            if (!originalUrl) {
+                showToast('Please enter a URL', 'error');
+                return;
+            }
+            
+            // Validate URL format
+            try {
+                new URL(originalUrl);
+            } catch {
+                showToast('Please enter a valid URL', 'error');
+                return;
+            }
+            
+            setLoading(true);
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/shorten`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        originalUrl,
+                        customAlias: customAlias || undefined,
+                        title: title || undefined,
+                        description: description || undefined
+                    }),
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to shorten URL');
+                }
+                
+                const data = await response.json();
+                
+                // Add to URLs list
+                const newUrl = {
+                    id: data.id,
+                    originalUrl: data.originalUrl,
+                    shortCode: data.shortCode,
+                    customAlias: data.customAlias,
+                    title: data.title,
+                    description: data.description,
+                    createdAt: data.createdAt,
+                    clicks: 0,
+                    isActive: true
+                };
+                
+                urls.unshift(newUrl);
+                
+                // Reset form
+                document.getElementById('shorten-form').reset();
+                
+                // Update UI
+                updateRecentUrls();
+                updateUrlsList();
+                
+                showToast('URL shortened successfully!', 'success');
+                
+            } catch (error) {
+                showToast(error.message || 'Failed to shorten URL', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Load URLs from API
+        async function loadUrls() {
+            try {
+                const response = await fetch(`${API_BASE}/api/urls`);
+                if (response.ok) {
+                    urls = await response.json();
+                    updateUrlsList();
+                    updateRecentUrls();
+                }
+            } catch (error) {
+                console.error('Error loading URLs:', error);
+            }
+        }
+
+        // Update Recent URLs Display
+        function updateRecentUrls() {
+            const container = document.getElementById('recent-urls-list');
+            const card = document.getElementById('recent-urls-card');
+            
+            const recentUrls = urls.slice(0, 3);
+            
+            if (recentUrls.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+            
+            card.style.display = 'block';
+            container.innerHTML = recentUrls.map(url => createUrlItem(url)).join('');
+        }
+
+        // Update URLs List
+        function updateUrlsList() {
+            const container = document.getElementById('urls-container');
+            
+            if (urls.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-link"></i>
+                        <h3>No links yet</h3>
+                        <p>Create your first shortened URL to get started</p>
+                        <button class="btn btn-primary mt-4" onclick="switchTab('shorten')">
+                            <i class="fas fa-plus"></i>
+                            Create Short URL
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            const tableHtml = `
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Original URL</th>
+                                <th>Short URL</th>
+                                <th>Clicks</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${urls.map(url => createTableRow(url)).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            container.innerHTML = tableHtml;
+        }
+
+        // Create URL Item HTML
+        function createUrlItem(url) {
+            const shortUrl = getShortUrl(url.shortCode, url.customAlias);
+            const createdDate = new Date(url.createdAt).toLocaleDateString();
+            
+            return `
+                <div class="url-item">
+                    <div class="url-header">
+                        <div class="url-info">
+                            <h3>${url.title || 'Untitled'}</h3>
+                            <p>${url.originalUrl}</p>
+                        </div>
+                        <div class="url-actions">
+                            <button class="btn btn-sm btn-outline" onclick="copyToClipboard('${shortUrl}')" title="Copy URL">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <a href="${shortUrl}" target="_blank" class="btn btn-sm btn-outline" title="Visit Link">
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="url-meta">
+                        <span class="badge badge-success">
+                            <i class="fas fa-mouse-pointer"></i>
+                            ${url.clicks} clicks
+                        </span>
+                        <span class="badge">
+                            <i class="fas fa-calendar"></i>
+                            ${createdDate}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Create Table Row HTML
+        function createTableRow(url) {
+            const shortUrl = getShortUrl(url.shortCode, url.customAlias);
+            const createdDate = new Date(url.createdAt).toLocaleDateString();
+            const shortCodeDisplay = shortUrl.replace(API_BASE + '/', '');
+            
+            return `
+                <tr>
+                    <td>
+                        <div>
+                            <strong>${url.title || 'Untitled'}</strong>
+                            <br>
+                            <small class="text-xs">${url.originalUrl}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <code class="text-xs">${shortCodeDisplay}</code>
+                    </td>
+                    <td>
+                        <span class="badge badge-success">
+                            <i class="fas fa-mouse-pointer"></i>
+                            ${url.clicks}
+                        </span>
+                    </td>
+                    <td>
+                        <small>${createdDate}</small>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-sm btn-outline" onclick="showStats('${url.id}')" title="View Statistics">
+                                <i class="fas fa-chart-bar"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="copyToClipboard('${shortUrl}')" title="Copy URL">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <a href="${shortUrl}" target="_blank" class="btn btn-sm btn-outline" title="Visit Link">
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Show Statistics Modal
+        async function showStats(urlId) {
+            const url = urls.find(u => u.id === urlId);
+            if (!url) return;
+            
+            const shortUrl = getShortUrl(url.shortCode, url.customAlias);
+            const createdDate = new Date(url.createdAt).toLocaleDateString();
+            const daysActive = Math.floor((Date.now() - new Date(url.createdAt).getTime()) / (1000 * 60 * 60 * 24));
+            
+            const statsHtml = `
+                <div class="url-info">
+                    <h3>${url.title || 'No title'}</h3>
+                    <p class="text-sm">${url.originalUrl}</p>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: var(--background); border-radius: var(--radius); margin: 2rem 0;">
+                    <code style="font-size: 0.875rem; word-break: break-all;">${shortUrl}</code>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0;">
+                    <div style="text-align: center; padding: 1rem; background: var(--background); border-radius: var(--radius);">
+                        <i class="fas fa-mouse-pointer" style="color: var(--primary); font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                        <div style="font-size: 1.5rem; font-weight: bold;">${url.clicks}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Total Clicks</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: var(--background); border-radius: var(--radius);">
+                        <i class="fas fa-chart-line" style="color: var(--success); font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                        <div style="font-size: 1.5rem; font-weight: bold;">${url.clicks > 0 ? 'Active' : 'No'}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Traffic</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: var(--background); border-radius: var(--radius);">
+                        <i class="fas fa-clock" style="color: var(--warning); font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                        <div style="font-size: 1.5rem; font-weight: bold;">${daysActive}</div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Days Active</div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 2rem 0;">
+                    <div>
+                        <label class="form-label">Created</label>
+                        <p class="text-sm">${createdDate}</p>
+                    </div>
+                    <div>
+                        <label class="form-label">Status</label>
+                        <span class="badge ${url.isActive ? 'badge-success' : 'badge-warning'}">
+                            ${url.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-outline" onclick="copyToClipboard('${shortUrl}')" style="flex: 1;">
+                        <i class="fas fa-copy"></i>
+                        Copy Short URL
+                    </button>
+                    <a href="${shortUrl}" target="_blank" class="btn btn-outline" style="flex: 1;">
+                        <i class="fas fa-external-link-alt"></i>
+                        Visit Link
+                    </a>
+                </div>
+            `;
+            
+            document.getElementById('stats-content').innerHTML = statsHtml;
+            document.getElementById('stats-modal').classList.add('active');
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('URL copied to clipboard!', 'success');
+            }).catch(() => {
+                showToast('Failed to copy URL', 'error');
+            });
+        }
+
+        // Get Short URL
+        function getShortUrl(shortCode, customAlias) {
+            return customAlias ? `${API_BASE}/${customAlias}` : `${API_BASE}/${shortCode}`;
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Set Loading State
+        function setLoading(loading) {
+            isLoading = loading;
+            const btn = document.getElementById('shorten-btn');
+            const btnText = document.getElementById('shorten-btn-text');
+            
+            if (loading) {
+                btn.disabled = true;
+                btn.innerHTML = '<div class="spinner"></div> Creating...';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-magic"></i> <span id="shorten-btn-text">Shorten URL</span>';
+            }
+        }
+
+        // Show Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle'
+            };
+            
+            toast.innerHTML = `
+                <i class="${icons[type]}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(() => {
+                    container.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Handle Escape key for modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
